@@ -13,11 +13,17 @@ test('detectBasePath detects repository subpaths and ignores root routes', () =>
 
   // Case 2: GitHub Pages repo subfolder
   global.window = {
-    location: { pathname: '/taqwa-realtor-homes/buy' },
+    location: { pathname: '/Taqwa-Realtor-Ltd/buy' },
   } as unknown as Window & typeof globalThis;
-  assert.equal(detectBasePath(), '/taqwa-realtor-homes');
+  assert.equal(detectBasePath(), '/Taqwa-Realtor-Ltd');
 
-  // Case 3: Root home
+  // Case 3: GitHub Pages repo with /docs/ folder
+  global.window = {
+    location: { pathname: '/Taqwa-Realtor-Ltd/docs/buy' },
+  } as unknown as Window & typeof globalThis;
+  assert.equal(detectBasePath(), '/Taqwa-Realtor-Ltd/docs');
+
+  // Case 4: Root home
   global.window = {
     location: { pathname: '/' },
   } as unknown as Window & typeof globalThis;

@@ -4,6 +4,7 @@
  * - Direct paths on custom root domains (e.g., https://taqwarealtor.com/buy)
  * - Local AI Studio and dev environments (e.g., http://localhost:3000/buy)
  * - GitHub Pages subpaths (e.g., https://<user>.github.io/<repo>/buy)
+ * - GitHub Pages /docs subfolder (e.g., https://<user>.github.io/<repo>/docs/buy)
  * - Hash routing (e.g., https://<user>.github.io/<repo>/#/buy)
  * - GitHub Pages 404 SPA redirect parameter (e.g., /?p=/buy)
  */
@@ -26,9 +27,21 @@ export function detectBasePath(): string {
   ];
   const segments = pathname.split('/').filter(Boolean);
 
-  if (segments.length > 0 && !knownRootRoutes.includes(segments[0])) {
+  if (segments.length === 0) return '';
+
+  // If first segment is repository name (e.g. 'Taqwa-Realtor-Ltd')
+  if (!knownRootRoutes.includes(segments[0])) {
+    if (segments.length > 1 && segments[1] === 'docs') {
+      return '/' + segments[0] + '/docs';
+    }
     return '/' + segments[0];
   }
+
+  // If deployed at root /docs/
+  if (segments[0] === 'docs') {
+    return '/docs';
+  }
+
   return '';
 }
 

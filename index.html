@@ -38,6 +38,20 @@
       }
     </script>
     <script type="text/javascript">
+      // GitHub Pages Root Auto-Forwarder:
+      // If GitHub Pages is serving this uncompiled root directory,
+      // seamlessly forward visitors to the compiled production build in /docs/
+      (function (l) {
+        if (l.hostname.endsWith('github.io') && !l.pathname.includes('/docs')) {
+          var segments = l.pathname.split('/').filter(Boolean);
+          var repo = segments.length > 0 ? segments[0] : '';
+          var route = segments.slice(1).join('/');
+          var target = repo ? '/' + repo + '/docs/' + (route ? route : '') : '/docs/';
+          l.replace(target + l.search + l.hash);
+        }
+      })(window.location);
+    </script>
+    <script type="text/javascript">
       // GitHub Pages SPA URL Decoder
       (function (l) {
         if (l.search) {
