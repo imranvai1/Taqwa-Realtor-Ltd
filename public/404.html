@@ -7,11 +7,22 @@
       // Single Page App redirect for GitHub Pages
       // MIT License - https://github.com/rafgraph/spa-github-pages
       // Takes current URL and redirects to root index.html with '?p=' query parameter
-      var pathSegmentsToKeep = 1;
       var l = window.location;
       var pathSegments = l.pathname.split('/').filter(Boolean);
-      var repoSegment = pathSegments.length > 0 ? '/' + pathSegments[0] : '';
-      var routePath = '/' + pathSegments.slice(1).join('/');
+      var repoSegment = '';
+      var routeSegments = [];
+
+      if (pathSegments.length > 0) {
+        if (pathSegments.length > 1 && pathSegments[1] === 'docs') {
+          repoSegment = '/' + pathSegments[0] + '/docs';
+          routeSegments = pathSegments.slice(2);
+        } else {
+          repoSegment = '/' + pathSegments[0];
+          routeSegments = pathSegments.slice(1);
+        }
+      }
+
+      var routePath = routeSegments.length > 0 ? '/' + routeSegments.join('/') : '/';
 
       l.replace(
         l.protocol +

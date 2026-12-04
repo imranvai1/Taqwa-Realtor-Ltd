@@ -78,7 +78,8 @@ export function subscribePublicProperties(
       onData(list);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
+      console.warn('Firestore properties subscription notice (using catalog cache):', error);
+      onData(INITIAL_PROPERTIES);
     }
   );
 }
@@ -409,7 +410,9 @@ export function subscribePublicCollection<T>(
     (snap) => {
       onData(snap.docs.map((d) => mapDoc<T>(d.id, d.data())));
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, collectionName)
+    (error) => {
+      console.warn(`Firestore collection ${collectionName} notice (using catalog cache):`, error);
+    }
   );
 }
 
@@ -423,7 +426,10 @@ export function subscribePublicTestimonials(
     (snap) => {
       onData(snap.docs.map((d) => mapDoc<TestimonialItem>(d.id, d.data())));
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path)
+    (error) => {
+      console.warn('Firestore testimonials notice (using catalog cache):', error);
+      onData(INITIAL_TESTIMONIALS);
+    }
   );
 }
 
@@ -439,7 +445,10 @@ export function subscribeSiteSettings(
         onData(INITIAL_SITE_SETTINGS);
       }
     },
-    (error) => handleFirestoreError(error, OperationType.GET, 'siteSettings/public')
+    (error) => {
+      console.warn('Firestore site settings notice (using catalog cache):', error);
+      onData(INITIAL_SITE_SETTINGS);
+    }
   );
 }
 

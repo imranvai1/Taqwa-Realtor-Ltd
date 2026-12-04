@@ -38,32 +38,38 @@
       }
     </script>
     <script type="text/javascript">
-      // GitHub Pages Root Auto-Forwarder:
-      // If GitHub Pages is serving this uncompiled root directory,
-      // seamlessly forward visitors to the compiled production build in /docs/
-      (function (l) {
-        if (l.hostname.endsWith('github.io') && !l.pathname.includes('/docs')) {
-          var segments = l.pathname.split('/').filter(Boolean);
-          var repo = segments.length > 0 ? segments[0] : '';
-          var route = segments.slice(1).join('/');
-          var target = repo ? '/' + repo + '/docs/' + (route ? route : '') : '/docs/';
-          l.replace(target + l.search + l.hash);
+      // GitHub Pages Static Host Routing & Fallback Safety
+      (function () {
+        var l = window.location;
+        // 1. If GitHub Pages serves the uncompiled repository root directly (main.tsx present in raw HTML):
+        // Safely redirect to compiled /docs/ build so visitors never get stuck on an uncompiled source page.
+        if (l.hostname.endsWith('github.io')) {
+          var isUncompiled = document.querySelector('script[src*="main.tsx"]');
+          if (isUncompiled && !l.pathname.includes('/docs')) {
+            var segments = l.pathname.split('/').filter(Boolean);
+            var repo = segments.length > 0 ? segments[0] : '';
+            var target = repo ? '/' + repo + '/docs/' : '/docs/';
+            l.replace(target + l.search + l.hash);
+            return;
+          }
         }
-      })(window.location);
-    </script>
-    <script type="text/javascript">
-      // GitHub Pages SPA URL Decoder
-      (function (l) {
+
+        // 2. Decode SPA deep-link route parameter if redirected via 404.html:
         if (l.search) {
           var params = new URLSearchParams(l.search);
           var p = params.get('p');
           if (p) {
             params.delete('p');
             var remainingQs = params.toString() ? '?' + params.toString() : '';
-            window.history.replaceState(null, null, l.pathname.slice(0, -1) + decodeURIComponent(p) + remainingQs + l.hash);
+            var cleanPath = l.pathname.endsWith('/') ? l.pathname.slice(0, -1) : l.pathname;
+            var targetPath = decodeURIComponent(p);
+            if (!targetPath.startsWith('/')) {
+              targetPath = '/' + targetPath;
+            }
+            window.history.replaceState(null, null, cleanPath + targetPath + remainingQs + l.hash);
           }
         }
-      })(window.location);
+      })();
     </script>
     <style>
       /* Client-Side IP & Asset Anti-Scraping Rules */
