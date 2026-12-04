@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { AgentProfile, Property, SiteSettings } from '../../types/domain';
+import { resolveAssetUrl } from '../../utils/assetHelper';
 import {
   buildWhatsAppUrl,
   formatCurrency,
@@ -65,8 +66,8 @@ export function PropertyQuickPostModal({
   const headStatus = property ? getPropertyHeadStatus(property) : null;
   const images = property
     ? property.imageUrls && property.imageUrls.length > 0
-      ? property.imageUrls
-      : ['./assets/images/villa_courtyard_estate_1794701586281.jpg']
+      ? property.imageUrls.map((url) => resolveAssetUrl(url))
+      : [resolveAssetUrl('./assets/images/villa_courtyard_estate_1794701586281.jpg')]
     : [];
 
   const assignedAgent = property?.agentId

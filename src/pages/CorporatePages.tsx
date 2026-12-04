@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MessageSquare } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useMarketplaceData } from '../contexts/MarketplaceDataContext';
+import { resolveAssetUrl } from '../utils/assetHelper';
 import { submitInquiry } from '../services/firestoreService';
 import { buildWhatsAppUrl, filterProperties } from '../utils/propertyLogic';
 import { CompanyWordmark } from '../components/brand/TakwaLogo';
@@ -73,7 +74,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (path: string) => void }
 
           <div className="lg:col-span-6 relative border border-[#EAE6DE] bg-[#F4F1EA] overflow-hidden">
             <img
-              src="./assets/images/architectural_atelier_about_1794701588911.jpg"
+              src={resolveAssetUrl('./assets/images/architectural_atelier_about_1794701588911.jpg')}
               alt="Taqwa Realtor Homes Ltd. Advisory Office"
               referrerPolicy="no-referrer"
               className="w-full aspect-[4/3] object-contain block"
@@ -122,7 +123,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (path: string) => void }
                       <div className={`aspect-[16/10] overflow-hidden ${idx % 2 === 1 ? 'bg-[#12110F]' : 'bg-[#F4F1EA]'}`}>
                         {loc.imageUrl && (
                           <img
-                            src={loc.imageUrl}
+                            src={resolveAssetUrl(loc.imageUrl)}
                             alt={loc.name}
                             referrerPolicy="no-referrer"
                             loading="lazy"
@@ -186,7 +187,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (path: string) => void }
                   <div className={`aspect-[16/10] border overflow-hidden ${idx === 1 ? 'bg-[#12110F] border-[#2E2B26]' : 'bg-[#F4F1EA] border-[#EAE6DE]'}`}>
                     {agent.avatarUrl && (
                       <img
-                        src={agent.avatarUrl}
+                        src={resolveAssetUrl(agent.avatarUrl)}
                         alt={agent.fullName}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-contain block"

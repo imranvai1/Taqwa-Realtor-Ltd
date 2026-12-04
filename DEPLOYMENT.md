@@ -85,27 +85,41 @@ GitHub has an automated **Secret Scanning** bot that detects strings matching Go
 2. Security is **strictly enforced by Firestore Security Rules** on Google's servers. Even with the API key, unauthorized users are blocked from editing data, deleting collections, reading unapproved properties, or accessing private user profiles.
 
 ### How to Completely Remove the Alert from GitHub:
-1. **Untrack `firebase-applet-config.json` from Git**:
+1. **Untrack `firebase-applet-config.json` from Git** (Git ignores untracked files only; previously pushed files remain tracked until removed with `git rm --cached`):
    ```bash
    git rm --cached firebase-applet-config.json
-   git commit -m "Untrack local firebase credentials from repository"
+   git add .
+   git commit -m "Untrack local firebase config and harden map & GitHub Pages image paths"
    git push origin main
    ```
-   *Note: `firebase-applet-config.json` is now ignored in `.gitignore`, while `firebase-applet-config.example.json` provides the public template.*
-
-2. **Lock Down the API Key in Google Cloud (100% Hacker-Proof)**:
+   *Note: `firebase-applet-config.json` is ignored in `.gitignore`, while `firebase-applet-config.example.json` provides the public template.*
+2. **Close the Historical Alert on GitHub Security**:
+   - Open your repository **Security** -> **Secret scanning alerts**.
+   - Click alert `#1` (`firebase-applet-config.json:4`) and select **Close as -> Revoked** (or **Used in tests** / **False positive**) once untracked.
+3. **Set GitHub Actions Repository Secrets** (for `.github/workflows/deploy.yml` live database sync & optional Google Maps):
+   - Go to **Settings** -> **Secrets and variables** -> **Actions** -> **New repository secret** and add:
+     - `VITE_FIREBASE_API_KEY`
+     - `VITE_FIREBASE_PROJECT_ID`
+     - `VITE_FIREBASE_APP_ID`
+     - `VITE_FIREBASE_AUTH_DOMAIN`
+     - `VITE_FIREBASE_DATABASE_ID`
+     - `VITE_FIREBASE_STORAGE_BUCKET`
+     - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+     - `VITE_GOOGLE_MAPS_API_KEY` *(optional — if omitted, the Live Portfolio Map automatically loads the interactive OpenStreetMap street atlas)*
+4. **Lock Down the API Key in Google Cloud (100% Hacker-Proof)**:
    You can restrict the key so that **only your domain** is permitted to make requests with it:
    - Go to [Google Cloud Console Credentials](https://console.cloud.google.com/apis/credentials).
    - Click the API key starting with `AIzaSyA-...`.
    - Under **Set application restrictions**, choose **Websites** (HTTP referrers).
    - Add your website domains:
-     - `https://<your-username>.github.io/*`
+     - `https://imranvai1.github.io/*`
      - `http://localhost:*`
      - `https://*.run.app/*`
    - Under **API restrictions**, choose **Restrict key** and check ONLY:
      - `Cloud Firestore API`
      - `Identity Toolkit API`
      - `Token Service API`
+     - `Maps JavaScript API` *(if using Google Maps)*
    - Click **Save**.
    *Once saved, Google's servers will instantly reject any request using this key from any other domain, website, bot, or AI!*
 

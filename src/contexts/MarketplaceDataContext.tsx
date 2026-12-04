@@ -11,6 +11,7 @@ import {
   INITIAL_SUBSCRIPTION_PLANS,
   INITIAL_TESTIMONIALS,
 } from '../data/seedCatalog';
+import { isFirebaseConfigured } from '../lib/firebase';
 import {
   subscribeFavorites,
   subscribePublicCollection,
@@ -32,6 +33,7 @@ import type {
   SubscriptionPlan,
   TestimonialItem,
 } from '../types/domain';
+import { resolveAssetUrl } from '../utils/assetHelper';
 import { useAuth } from './AuthContext';
 
 interface MarketplaceDataContextValue {
@@ -57,7 +59,7 @@ export function MarketplaceDataProvider({ children }: { children: React.ReactNod
   const { firebaseUser } = useAuth();
 
   const [dbProperties, setDbProperties] = useState<Property[]>([]);
-  const [hasLoadedProps, setHasLoadedProps] = useState(false);
+  const [hasLoadedProps, setHasLoadedProps] = useState(!isFirebaseConfigured);
 
   const [dbCategories, setDbCategories] = useState<CategoryItem[]>([]);
   const [dbLocations, setDbLocations] = useState<LocationItem[]>([]);
@@ -71,6 +73,11 @@ export function MarketplaceDataProvider({ children }: { children: React.ReactNod
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setHasLoadedProps(true);
+      return;
+    }
+
     const unsubs = [
       subscribePublicProperties((items) => {
         setDbProperties(items);
@@ -100,7 +107,7 @@ export function MarketplaceDataProvider({ children }: { children: React.ReactNod
   }, []);
 
   useEffect(() => {
-    if (!firebaseUser) {
+    if (!isFirebaseConfigured || !firebaseUser) {
       setFavorites([]);
       return;
     }
@@ -108,13 +115,35 @@ export function MarketplaceDataProvider({ children }: { children: React.ReactNod
     return () => unsub();
   }, [firebaseUser]);
 
-  const properties = dbProperties.length > 0 ? dbProperties : INITIAL_PROPERTIES;
+  const rawProperties = dbProperties.length > 0 ? dbProperties : INITIAL_PROPERTIES;
+  const properties = rawProperties.map((p) => ({
+    ...p,
+    imageUrls: Array.isArray(p.imageUrls)
+      ? p.imageUrls.map((url) => resolveAssetUrl(url))
+      : [],
+  }));
+
   const categories = dbCategories.length > 0 ? dbCategories : INITIAL_CATEGORIES;
-  const locations = dbLocations.length > 0 ? dbLocations : INITIAL_LOCATIONS;
+  const rawLocations = dbLocations.length > 0 ? dbLocations : INITIAL_LOCATIONS;
+  const locations = rawLocations.map((loc) => ({
+    ...loc,
+    imageUrl: loc.imageUrl ? resolveAssetUrl(loc.imageUrl) : loc.imageUrl,
+  }));
+
   const amenities = dbAmenities.length > 0 ? dbAmenities : INITIAL_AMENITIES;
-  const agents = dbAgents.length > 0 ? dbAgents : INITIAL_AGENTS;
+  const rawAgents = dbAgents.length > 0 ? dbAgents : INITIAL_AGENTS;
+  const agents = rawAgents.map((ag) => ({
+    ...ag,
+    avatarUrl: ag.avatarUrl ? resolveAssetUrl(ag.avatarUrl) : ag.avatarUrl,
+  }));
+
   const homepageContent = dbHomepage.length > 0 ? dbHomepage : INITIAL_HOMEPAGE_CONTENT;
-  const banners = dbBanners.length > 0 ? dbBanners : INITIAL_BANNERS;
+  const rawBanners = dbBanners.length > 0 ? dbBanners : INITIAL_BANNERS;
+  const banners = rawBanners.map((b) => ({
+    ...b,
+    imageUrl: b.imageUrl ? resolveAssetUrl(b.imageUrl) : b.imageUrl,
+  }));
+
   const testimonials =
     dbTestimonials.length > 0
       ? dbTestimonials.filter((t) => t.published)

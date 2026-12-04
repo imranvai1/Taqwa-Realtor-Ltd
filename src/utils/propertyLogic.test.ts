@@ -21,6 +21,7 @@ import {
   buildHeroGallerySlides,
   pickNextRandomSlideIndex,
 } from './galleryLogic';
+import { resolveAssetUrl } from './assetHelper';
 import {
   createSearchWaveParticles,
   createSearchWaveRays,
@@ -404,5 +405,22 @@ test('stepWaveProgress advances from left-bottom (0) to right-bottom (1) and rev
   assert.ok(easeWaveProgress(0.25) < 0.25 && easeWaveProgress(0.25) > 0);
   assert.ok(easeWaveProgress(0.75) > 0.75 && easeWaveProgress(0.75) < 1);
 });
+
+test('resolveAssetUrl normalizes legacy /src/assets/images paths while preserving external and custom routes', () => {
+  assert.equal(
+    resolveAssetUrl('/src/assets/images/villa_courtyard_estate_1794701586281.jpg'),
+    './assets/images/villa_courtyard_estate_1794701586281.jpg'
+  );
+  assert.equal(
+    resolveAssetUrl('/assets/images/penthouse_skyline_interior_1794701586944.jpg'),
+    './assets/images/penthouse_skyline_interior_1794701586944.jpg'
+  );
+  assert.equal(
+    resolveAssetUrl('https://res.cloudinary.com/demo/image/upload/villa.jpg'),
+    'https://res.cloudinary.com/demo/image/upload/villa.jpg'
+  );
+  assert.equal(resolveAssetUrl('/custom/admin-banner.jpg'), '/custom/admin-banner.jpg');
+});
+
 
 

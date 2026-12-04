@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useMarketplaceData } from '../contexts/MarketplaceDataContext';
+import { resolveAssetUrl } from '../utils/assetHelper';
 import {
   createPropertyListing,
   deletePropertyListing,
@@ -239,7 +240,7 @@ export function UserDashboardPage({ initialTab, onNavigate }: UserDashboardPageP
               <div className="w-24 aspect-[16/10] bg-[#F4F1EA] border border-[#EAE6DE] shrink-0 overflow-hidden">
                 {prop.imageUrls?.[0] && (
                   <img
-                    src={prop.imageUrls[0]}
+                    src={resolveAssetUrl(prop.imageUrls[0])}
                     alt={prop.title}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-contain block"

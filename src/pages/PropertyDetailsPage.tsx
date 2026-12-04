@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useMarketplaceData } from '../contexts/MarketplaceDataContext';
 import { submitInquiry } from '../services/firestoreService';
+import { resolveAssetUrl } from '../utils/assetHelper';
 import { buildWhatsAppUrl, filterProperties, formatCurrency, getPropertyHeadStatus } from '../utils/propertyLogic';
 import { applyPageSeo } from '../utils/seo';
 import { LivePropertyMap } from '../components/map/LivePropertyMap';
@@ -103,8 +104,8 @@ export function PropertyDetailsPage({ slug, onNavigate }: PropertyDetailsPagePro
 
   const images =
     property.imageUrls && property.imageUrls.length > 0
-      ? property.imageUrls
-      : ['./assets/images/villa_courtyard_estate_1794701586281.jpg'];
+      ? property.imageUrls.map((url) => resolveAssetUrl(url))
+      : [resolveAssetUrl('./assets/images/villa_courtyard_estate_1794701586281.jpg')];
 
   const similarProperties = filterProperties(properties, {}, false)
     .filter((p) => p.id !== property.id && p.propertyType === property.propertyType)

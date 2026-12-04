@@ -12,7 +12,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, onSnapshot, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
 import { seedInitialCatalogToFirestore } from '../services/firestoreService';
 import type { AccountType, UserProfile, UserRole } from '../types/domain';
 import { BOOTSTRAPPED_OWNER_EMAIL, canUserAccessAdmin, isSuperAdminUser } from '../utils/propertyLogic';
@@ -53,6 +53,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setLoading(false);
+      return;
+    }
+
     let unsubProfile: (() => void) | null = null;
 
     const unsubAuth = onAuthStateChanged(auth, async (user) => {

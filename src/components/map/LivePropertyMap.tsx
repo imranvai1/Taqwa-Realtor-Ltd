@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AdvancedMarker,
   APIProvider,
@@ -7,9 +7,12 @@ import {
   useApiLoadingStatus,
   useMap,
 } from '@vis.gl/react-google-maps';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Compass, Eye, Layers, MapPin, Sparkles } from 'lucide-react';
 import { useMarketplaceData } from '../../contexts/MarketplaceDataContext';
 import type { Property } from '../../types/domain';
+import { resolveAssetUrl } from '../../utils/assetHelper';
 import {
   formatCompactPrice,
   formatCurrency,
@@ -131,8 +134,7 @@ function PropertyPinCard({
   onSelect: () => void;
 }) {
   const { property, headStatus } = item;
-  const coverImage =
-    property.imageUrls?.[0] || './assets/images/villa_courtyard_estate_1794701586281.jpg';
+  const coverImage = resolveAssetUrl(property.imageUrls?.[0]);
   const compactPrice = formatCompactPrice(
     property.price,
     property.currency,
@@ -284,11 +286,12 @@ function InteractiveGoogleMapCanvas({
     return (
       <ArchitecturalEnclaveMapFallback
         projected={projected}
+        focusedCoords={focusedCoords}
         selectedId={selectedId}
         onSelectProperty={onSelectProperty}
         heightClassName={heightClassName}
         mood={mood}
-        modeLabel="Taqwa Live District Coordinate Atlas"
+        modeLabel="Taqwa Live Enclave Street Atlas"
       />
     );
   }
@@ -349,8 +352,74 @@ function InteractiveGoogleMapCanvas({
   );
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildLeafletPinHtml(item: ProjectedProperty, isSelected: boolean): string {
+  const { property, headStatus } = item;
+  const coverImage = resolveAssetUrl(property.imageUrls?.[0]);
+  const compactPrice = formatCompactPrice(
+    property.price,
+    property.currency,
+    property.listingPurpose
+  );
+  const badgeText =
+    headStatus.key === 'sold'
+      ? 'SOLD'
+      : headStatus.key === 'rented'
+      ? 'RENTED'
+      : property.listingPurpose === 'sale'
+      ? 'SALE'
+      : 'RENT';
+
+  const isClosed = headStatus.isClosed;
+  const isSale = property.listingPurpose === 'sale' && !isClosed;
+  const darkTheme = isSale || isClosed;
+
+  const boxBorder = isSelected
+    ? 'border: 2px solid #E6CF9B; box-shadow: 0 18px 34px -10px rgba(0,0,0,0.78); transform: scale(1.08);'
+    : darkTheme
+    ? 'border: 1px solid #D6B56D; box-shadow: 0 10px 22px -8px rgba(0,0,0,0.65);'
+    : 'border: 1px solid #1C1C1C; box-shadow: 0 10px 22px -8px rgba(20,20,20,0.45);';
+
+  const bgColor = darkTheme ? '#161616' : '#FFFFFF';
+  const textColor = darkTheme ? '#FFFFFF' : '#242424';
+  const subColor = darkTheme ? 'rgba(255,255,255,0.68)' : '#77736C';
+  const badgeColor = isClosed ? '#E6CF9B' : isSale ? '#D6B56D' : '#161616';
+  const stemColor = darkTheme ? '#D6B56D' : '#1C1C1C';
+
+  return `
+    <div data-testid="map-pin-${escapeHtml(property.id)}" style="display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;" title="${escapeHtml(property.title)}">
+      <div style="display:flex;align-items:stretch;width:132px;height:44px;overflow:hidden;background:${bgColor};${boxBorder};transition:transform 0.2s ease;">
+        <div style="position:relative;width:44px;height:100%;flex-shrink:0;overflow:hidden;background:${darkTheme ? '#11100E' : '#F4F1EA'};border-right:1px solid ${darkTheme ? 'rgba(214,181,109,0.35)' : '#EAE6DE'};">
+          <img src="${escapeHtml(coverImage)}" alt="${escapeHtml(property.title)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain;display:block;" />
+          ${
+            headStatus.isFeatured && !isClosed
+              ? '<span style="position:absolute;bottom:0;left:0;right:0;background:rgba(20,19,17,0.88);text-align:center;font-size:6px;text-transform:uppercase;letter-spacing:0.08em;color:#E6CF9B;padding:1px 0;line-height:1;">Featured</span>'
+              : ''
+          }
+        </div>
+        <div style="flex:1;min-width:0;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:${textColor};">
+          <span style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;line-height:1;color:${badgeColor};">${badgeText}</span>
+          <span style="font-size:10px;font-family:var(--font-mono,monospace);font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(compactPrice)}</span>
+          <span style="font-size:7.5px;line-height:1;color:${subColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(property.location)}</span>
+        </div>
+      </div>
+      <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${stemColor};"></div>
+      <span style="width:7px;height:7px;border-radius:9999px;margin-top:-2px;border:1px solid #FFFFFF;background:${stemColor};"></span>
+    </div>
+  `;
+}
+
 function ArchitecturalEnclaveMapFallback({
   projected,
+  focusedCoords,
   selectedId,
   onSelectProperty,
   heightClassName,
@@ -358,111 +427,143 @@ function ArchitecturalEnclaveMapFallback({
   modeLabel = 'Taqwa Interactive Enclave Map',
 }: {
   projected: ProjectedProperty[];
+  focusedCoords?: { lat: number; lng: number } | null;
   selectedId: string | null;
   onSelectProperty: (prop: Property) => void;
   heightClassName: string;
   mood?: MapAtmosphere;
   modeLabel?: string;
 }) {
-  const positioned = useMemo(() => {
-    if (projected.length === 0) return [];
-    const lats = projected.map((p) => p.coords.lat);
-    const lngs = projected.map((p) => p.coords.lng);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLng = Math.min(...lngs);
-    const maxLng = Math.max(...lngs);
-    const latSpan = Math.max(0.015, maxLat - minLat);
-    const lngSpan = Math.max(0.015, maxLng - minLng);
-
-    return projected.map((item, idx) => {
-      let xPct = 14 + ((item.coords.lng - minLng) / lngSpan) * 72;
-      let yPct = 78 - ((item.coords.lat - minLat) / latSpan) * 56;
-      if (projected.length === 1) {
-        xPct = 50;
-        yPct = 52;
-      } else if (projected.length <= 4) {
-        xPct = Math.max(16, Math.min(84, xPct + (idx % 2 === 0 ? -3 : 3)));
-        yPct = Math.max(24, Math.min(78, yPct));
-      }
-      return { item, xPct, yPct };
-    });
-  }, [projected]);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const onSelectRef = useRef(onSelectProperty);
+  onSelectRef.current = onSelectProperty;
 
   const isDark = mood === 'obsidian';
+
+  // Initialize Leaflet geographic street map once
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
+      zoom: 13,
+      zoomControl: false,
+      scrollWheelZoom: false,
+      attributionControl: true,
+    });
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    markersLayerRef.current = markersLayer;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      tileLayerRef.current = null;
+      markersLayerRef.current = null;
+    };
+  }, []);
+
+  // Switch Obsidian Dark / Champagne Ivory OpenStreetMap basemap smoothly (with ArcGIS fallback)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      tileLayerRef.current.remove();
+    }
+
+    let switchedToFallback = false;
+    const primaryUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const fallbackUrl =
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+
+    const layer = L.tileLayer(primaryUrl, {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    });
+
+    layer.on('tileerror', () => {
+      if (switchedToFallback) return;
+      switchedToFallback = true;
+      layer.setUrl(fallbackUrl);
+    });
+
+    layer.addTo(map);
+    tileLayerRef.current = layer;
+  }, [isDark]);
+
+  // Synchronize interactive property markers & viewport focus
+  useEffect(() => {
+    const map = mapRef.current;
+    const markersLayer = markersLayerRef.current;
+    if (!map || !markersLayer) return;
+
+    markersLayer.clearLayers();
+
+    projected.forEach((item) => {
+      const isSelected = selectedId === item.property.id;
+      const icon = L.divIcon({
+        className: 'takwa-leaflet-pin-wrapper',
+        html: buildLeafletPinHtml(item, isSelected),
+        iconSize: [132, 54],
+        iconAnchor: [66, 54],
+      });
+
+      const marker = L.marker([item.coords.lat, item.coords.lng], {
+        icon,
+        zIndexOffset: isSelected ? 900 : 100,
+        title: `${item.property.title} — ${item.property.location}`,
+      });
+
+      marker.on('click', () => {
+        onSelectRef.current(item.property);
+      });
+
+      marker.addTo(markersLayer);
+    });
+
+    if (focusedCoords) {
+      map.flyTo([focusedCoords.lat, focusedCoords.lng], 15, { duration: 0.55 });
+    } else if (projected.length === 1) {
+      map.flyTo([projected[0].coords.lat, projected[0].coords.lng], 14, { duration: 0.45 });
+    } else if (projected.length > 1) {
+      const bounds = L.latLngBounds(projected.map((p) => [p.coords.lat, p.coords.lng] as [number, number]));
+      map.fitBounds(bounds, { padding: [54, 54], maxZoom: 15 });
+    } else {
+      map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 13);
+    }
+  }, [projected, selectedId, focusedCoords]);
 
   return (
     <div
       data-testid="interactive-enclave-map"
-      className={`relative w-full ${heightClassName} ${
-        isDark ? 'bg-[#171512]' : 'bg-[#EFE9DC]'
-      } border-2 border-[#D6B56D]/60 shadow-[0_24px_60px_-24px_rgba(20,20,20,0.38)] overflow-hidden select-none`}
+      className={`${
+        isDark ? 'takwa-leaflet-obsidian bg-[#171512]' : 'takwa-leaflet-champagne bg-[#EFE9DC]'
+      } relative w-full ${heightClassName} border-2 border-[#D6B56D]/60 shadow-[0_24px_60px_-24px_rgba(20,20,20,0.38)] overflow-hidden select-none`}
     >
-      <svg
-        viewBox="0 0 1200 680"
-        preserveAspectRatio="xMidYMid slice"
+      <div
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-      >
-        <defs>
-          <pattern id="takwa-map-grid" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path
-              d="M 60 0 L 0 0 0 60"
-              fill="none"
-              stroke={isDark ? '#D6B56D' : '#B89552'}
-              strokeWidth="0.6"
-              strokeOpacity={isDark ? '0.18' : '0.22'}
-            />
-          </pattern>
-        </defs>
-        <rect width="1200" height="680" fill={isDark ? '#181613' : '#F3EFE4'} />
-        <rect width="1200" height="680" fill="url(#takwa-map-grid)" />
-        <path
-          d="M 480,0 C 520,120 450,240 540,340 C 610,420 560,540 620,680 L 685,680 C 630,530 680,410 605,320 C 525,220 595,110 555,0 Z"
-          fill={isDark ? '#101920' : '#DDE3E2'}
-          stroke="#B89552"
-          strokeOpacity="0.4"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M 0,210 L 1200,195 M 0,430 L 1200,455 M 290,0 L 320,680 M 830,0 L 810,680"
-          stroke={isDark ? '#2B2721' : '#DCD5C6'}
-          strokeWidth="10"
-          fill="none"
-        />
-        <path
-          d="M 0,210 L 1200,195 M 0,430 L 1200,455 M 290,0 L 320,680 M 830,0 L 810,680"
-          stroke={isDark ? '#3D362A' : '#FFFFFF'}
-          strokeWidth="4"
-          fill="none"
-        />
-      </svg>
-
+        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#161616] via-[#D6B56D] to-[#161616] z-[450]"
+      />
       <ArchitecturalOrnament
         tone={isDark ? 'gold' : 'black'}
         preset="minimal"
         active
-        className="z-20 opacity-60"
+        className="z-[450] opacity-65 pointer-events-none"
       />
 
-      <div className="absolute top-3 left-3 z-20 bg-[#161616]/95 border border-[#D6B56D]/60 px-3 py-1.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E6CF9B]">
+      <div className="absolute top-3 left-3 z-[450] bg-[#161616]/95 border border-[#D6B56D]/60 px-3 py-1.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[#E6CF9B] pointer-events-none">
         <Compass className="w-3.5 h-3.5 text-[#D6B56D]" />
         <span>{modeLabel}</span>
       </div>
 
-      {positioned.map(({ item, xPct, yPct }) => (
-        <div
-          key={item.property.id}
-          style={{ left: `${xPct}%`, top: `${yPct}%` }}
-          className="absolute -translate-x-1/2 -translate-y-full"
-        >
-          <PropertyPinCard
-            item={item}
-            isSelected={selectedId === item.property.id}
-            onSelect={() => onSelectProperty(item.property)}
-          />
-        </div>
-      ))}
+      <div ref={containerRef} className="w-full h-full z-10" />
     </div>
   );
 }
@@ -761,6 +862,7 @@ export function LivePropertyMap({
           ) : (
             <ArchitecturalEnclaveMapFallback
               projected={projected}
+              focusedCoords={focusedCoords}
               selectedId={focusedProperty?.id || null}
               onSelectProperty={handleSelectProperty}
               heightClassName={heightClassName}
@@ -806,9 +908,7 @@ export function LivePropertyMap({
               </div>
             ) : (
               projected.map(({ property, headStatus }) => {
-                const img =
-                  property.imageUrls?.[0] ||
-                  './assets/images/villa_courtyard_estate_1794701586281.jpg';
+                const img = resolveAssetUrl(property.imageUrls?.[0]);
                 const isSelected = focusedProperty?.id === property.id;
                 return (
                   <div

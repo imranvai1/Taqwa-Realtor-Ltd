@@ -18,9 +18,16 @@ const firebaseConfig = {
   recaptchaSiteKey: env?.VITE_FIREBASE_RECAPTCHA_SITE_KEY || rawConfig.recaptchaSiteKey || '',
 };
 
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+    !firebaseConfig.apiKey.startsWith('YOUR_') &&
+    firebaseConfig.projectId &&
+    !firebaseConfig.projectId.startsWith('YOUR_')
+);
+
 const app = initializeApp(firebaseConfig);
 
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(default)');
 export const auth = getAuth(app);
 
 export enum OperationType {
@@ -76,6 +83,7 @@ export function handleFirestoreError(
 }
 
 export async function testFirestoreConnection(): Promise<boolean> {
+  if (!isFirebaseConfigured) return false;
   try {
     await getDocFromServer(doc(db, 'siteSettings', 'public'));
     return true;

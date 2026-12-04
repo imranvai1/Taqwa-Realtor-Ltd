@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Expand, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import type { ArchitecturalModelId } from '../../types/domain';
+import { resolveAssetUrl } from '../../utils/assetHelper';
 import { ImageLightbox } from '../properties/ImageLightbox';
 
 interface ArchitecturalViewport3DProps {
@@ -169,7 +170,7 @@ export function ArchitecturalViewport3D({
           }}
         >
           <img
-            src={currentModel.imageUrl}
+            src={resolveAssetUrl(currentModel.imageUrl)}
             alt={currentModel.alt}
             referrerPolicy="no-referrer"
             onClick={() => setLightboxOpen(true)}
@@ -260,7 +261,7 @@ export function ArchitecturalViewport3D({
 
       {lightboxOpen && (
         <ImageLightbox
-          images={[currentModel.imageUrl]}
+          images={[resolveAssetUrl(currentModel.imageUrl)]}
           activeIndex={0}
           title={`${currentModel.label} — Complete Architectural Visualization`}
           onClose={() => setLightboxOpen(false)}

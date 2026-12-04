@@ -247,6 +247,44 @@
   filter: grayscale(0.28) sepia(0.34) saturate(0.58) brightness(0.99) contrast(1.03) hue-rotate(-10deg);
 }
 
+/* Leaflet Interactive Enclave Atlas Styling */
+.takwa-leaflet-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.takwa-leaflet-obsidian .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(91%) contrast(94%) sepia(24%) saturate(62%);
+}
+
+.takwa-leaflet-champagne .leaflet-tile-pane {
+  filter: sepia(16%) saturate(78%) brightness(101%) contrast(96%);
+}
+
+.takwa-leaflet-obsidian .leaflet-bar a,
+.takwa-leaflet-champagne .leaflet-bar a {
+  background-color: #161616 !important;
+  color: #E6CF9B !important;
+  border-color: rgba(214, 181, 109, 0.45) !important;
+  border-radius: 0 !important;
+}
+
+.takwa-leaflet-obsidian .leaflet-bar a:hover,
+.takwa-leaflet-champagne .leaflet-bar a:hover {
+  background-color: #24211C !important;
+  color: #FFFFFF !important;
+}
+
+.takwa-leaflet-obsidian .leaflet-control-attribution {
+  background: rgba(22, 22, 22, 0.78) !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 9px !important;
+}
+
+.takwa-leaflet-obsidian .leaflet-control-attribution a {
+  color: #D6B56D !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html, body {
     scroll-behavior: auto;

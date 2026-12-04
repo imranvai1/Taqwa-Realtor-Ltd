@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, BedDouble, Bath, Building2, Heart, Maximize2 } from 'lucide-react';
 import type { Property } from '../../types/domain';
+import { resolveAssetUrl } from '../../utils/assetHelper';
 import { formatCurrency, getPropertyHeadStatus } from '../../utils/propertyLogic';
 import {
   OrnamentalHoverCard,
@@ -25,7 +26,7 @@ export function PropertyCard({
   variant = 'classical',
 }: PropertyCardProps) {
   const [imgError, setImgError] = useState(false);
-  const coverImage = property.imageUrls?.[0];
+  const coverImage = property.imageUrls?.[0] ? resolveAssetUrl(property.imageUrls[0]) : undefined;
   const isBlack = surface === 'black';
   const headStatus = getPropertyHeadStatus(property);
 

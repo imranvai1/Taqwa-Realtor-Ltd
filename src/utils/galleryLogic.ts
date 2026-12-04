@@ -1,5 +1,6 @@
 import { GENERATED_MEDIA_LIBRARY } from '../data/seedCatalog';
 import type { BannerItem, Property } from '../types/domain';
+import { resolveAssetUrl } from './assetHelper';
 
 export interface HeroSlideItem {
   id: string;
@@ -70,10 +71,12 @@ export function buildHeroGallerySlides({
   const slides: HeroSlideItem[] = [];
 
   const pushUnique = (item: HeroSlideItem) => {
-    const cleanUrl = (item.imageUrl || '').trim();
-    if (!cleanUrl || seenUrls.has(cleanUrl)) return;
-    seenUrls.add(cleanUrl);
-    slides.push({ ...item, imageUrl: cleanUrl });
+    const rawUrl = (item.imageUrl || '').trim();
+    if (!rawUrl) return;
+    const resolved = resolveAssetUrl(rawUrl);
+    if (!resolved || seenUrls.has(resolved)) return;
+    seenUrls.add(resolved);
+    slides.push({ ...item, imageUrl: resolved });
   };
 
   // 1. Admin backend banners (highest priority so owner additions surface first)
