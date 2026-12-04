@@ -1,0 +1,8 @@
+{
+  "name": "Takwa Realtor Homes Limited",
+  "description": "Luxury international real estate corporate website and multi-user property marketplace with interactive 3D architecture, golden ornamental hover design, user and agent dashboards, and owner administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
