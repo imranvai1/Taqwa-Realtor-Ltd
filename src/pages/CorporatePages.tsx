@@ -73,7 +73,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (path: string) => void }
 
           <div className="lg:col-span-6 relative border border-[#EAE6DE] bg-[#F4F1EA] overflow-hidden">
             <img
-              src="/src/assets/images/architectural_atelier_about_1794701588911.jpg"
+              src="./assets/images/architectural_atelier_about_1794701588911.jpg"
               alt="Taqwa Realtor Homes Ltd. Advisory Office"
               referrerPolicy="no-referrer"
               className="w-full aspect-[4/3] object-contain block"

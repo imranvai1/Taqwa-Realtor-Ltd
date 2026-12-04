@@ -15,6 +15,7 @@ import { UserDashboardPage } from './pages/UserDashboardPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AboutPage, ContactPage, LegalPage, ServicesPage } from './pages/CorporatePages';
 import { applyPageSeo } from './utils/seo';
+import { buildTargetUrl, getCurrentNormalizedRoute } from './utils/routeHelper';
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -54,17 +55,19 @@ class AppErrorBoundary extends React.Component<
 }
 
 function AppRouter() {
-  const [locationUrl, setLocationUrl] = useState(
-    () => window.location.pathname + window.location.search
-  );
+  const [route, setRoute] = useState(() => getCurrentNormalizedRoute());
   const [quotaExceeded, setQuotaExceeded] = useState(false);
 
   useEffect(() => {
-    const onPop = () => {
-      setLocationUrl(window.location.pathname + window.location.search);
+    const onLocationChange = () => {
+      setRoute(getCurrentNormalizedRoute());
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('popstate', onLocationChange);
+    window.addEventListener('hashchange', onLocationChange);
+    return () => {
+      window.removeEventListener('popstate', onLocationChange);
+      window.removeEventListener('hashchange', onLocationChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -74,13 +77,17 @@ function AppRouter() {
   }, []);
 
   const navigate = (path: string) => {
-    if (path === locationUrl) return;
-    window.history.pushState({}, '', path);
-    setLocationUrl(path);
+    const targetUrl = buildTargetUrl(path);
+    if (window.location.hash.startsWith('#/')) {
+      window.location.hash = path.startsWith('/') ? path : `/${path}`;
+    } else {
+      window.history.pushState({}, '', targetUrl);
+    }
+    setRoute(getCurrentNormalizedRoute());
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const [pathname, searchPart = ''] = locationUrl.split('?');
+  const { pathname, search: searchPart } = route;
   const searchParams = new URLSearchParams(searchPart);
 
   useEffect(() => {

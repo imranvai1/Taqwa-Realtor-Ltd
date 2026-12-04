@@ -37,6 +37,37 @@
         "areaServed": "International"
       }
     </script>
+    <script type="text/javascript">
+      // GitHub Pages SPA URL Decoder
+      (function (l) {
+        if (l.search) {
+          var params = new URLSearchParams(l.search);
+          var p = params.get('p');
+          if (p) {
+            params.delete('p');
+            var remainingQs = params.toString() ? '?' + params.toString() : '';
+            window.history.replaceState(null, null, l.pathname.slice(0, -1) + decodeURIComponent(p) + remainingQs + l.hash);
+          }
+        }
+      })(window.location);
+    </script>
+    <style>
+      /* Client-Side IP & Asset Anti-Scraping Rules */
+      img, picture, canvas, svg {
+        -webkit-user-drag: none;
+        -khtml-user-drag: none;
+        -moz-user-drag: none;
+        -o-user-drag: none;
+        user-drag: none;
+        -webkit-touch-callout: none;
+      }
+      .protected-asset {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+    </style>
   </head>
   <body class="bg-white text-[#242424] antialiased selection:bg-[#E6CF9B]/40 selection:text-[#242424]">
     <div id="root"></div>

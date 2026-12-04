@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Taqwa Realtor Homes Ltd. – Redirecting</title>
+    <script type="text/javascript">
+      // Single Page App redirect for GitHub Pages
+      // MIT License - https://github.com/rafgraph/spa-github-pages
+      // Takes current URL and redirects to root index.html with '?p=' query parameter
+      var pathSegmentsToKeep = 1;
+      var l = window.location;
+      var pathSegments = l.pathname.split('/').filter(Boolean);
+      var repoSegment = pathSegments.length > 0 ? '/' + pathSegments[0] : '';
+      var routePath = '/' + pathSegments.slice(1).join('/');
+
+      l.replace(
+        l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          repoSegment +
+          '/?p=' +
+          encodeURIComponent(routePath + (l.search ? l.search : '') + (l.hash ? l.hash : ''))
+      );
+    </script>
+  </head>
+  <body>
+    <p style="font-family: sans-serif; text-align: center; padding-top: 40px; color: #77736C;">
+      Directing to Taqwa Realtor Homes Ltd...
+    </p>
+  </body>
+</html>

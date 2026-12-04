@@ -104,7 +104,7 @@ export function PropertyDetailsPage({ slug, onNavigate }: PropertyDetailsPagePro
   const images =
     property.imageUrls && property.imageUrls.length > 0
       ? property.imageUrls
-      : ['/src/assets/images/villa_courtyard_estate_1794701586281.jpg'];
+      : ['./assets/images/villa_courtyard_estate_1794701586281.jpg'];
 
   const similarProperties = filterProperties(properties, {}, false)
     .filter((p) => p.id !== property.id && p.propertyType === property.propertyType)

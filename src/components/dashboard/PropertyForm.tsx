@@ -539,7 +539,7 @@ export function PropertyForm({
               type="text"
               value={manualImageUrl}
               onChange={(e) => setManualImageUrl(e.target.value)}
-              placeholder="Or paste an image URL (/src/assets/... or https://...)"
+              placeholder="Or paste an image URL (./assets/images/... or https://...)"
               className="flex-1 bg-[#F8F6F1] border border-[#EAE6DE] px-3 py-2 text-sm"
             />
             <button

@@ -132,7 +132,7 @@ function PropertyPinCard({
 }) {
   const { property, headStatus } = item;
   const coverImage =
-    property.imageUrls?.[0] || '/src/assets/images/villa_courtyard_estate_1794701586281.jpg';
+    property.imageUrls?.[0] || './assets/images/villa_courtyard_estate_1794701586281.jpg';
   const compactPrice = formatCompactPrice(
     property.price,
     property.currency,
@@ -808,7 +808,7 @@ export function LivePropertyMap({
               projected.map(({ property, headStatus }) => {
                 const img =
                   property.imageUrls?.[0] ||
-                  '/src/assets/images/villa_courtyard_estate_1794701586281.jpg';
+                  './assets/images/villa_courtyard_estate_1794701586281.jpg';
                 const isSelected = focusedProperty?.id === property.id;
                 return (
                   <div

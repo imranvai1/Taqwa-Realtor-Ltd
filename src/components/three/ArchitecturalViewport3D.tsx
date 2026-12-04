@@ -24,25 +24,25 @@ const ARCHITECTURAL_3D_MODELS: Record<
   villa: {
     label: 'Luxury Villa',
     subtitle: 'Two-Story Travertine & Reflecting Courtyard 3D Visualization',
-    imageUrl: '/src/assets/images/render_3d_villa_building_1794702888196.jpg',
+    imageUrl: './assets/images/render_3d_villa_building_1794702888196.jpg',
     alt: 'Complete 3D architectural CGI render of a contemporary two-story limestone courtyard villa with infinity pool',
   },
   penthouse: {
     label: 'Penthouse Tower',
     subtitle: 'Stepped Limestone Sky-Terrace Tower 3D Visualization',
-    imageUrl: '/src/assets/images/render_3d_penthouse_tower_1794702889514.jpg',
+    imageUrl: './assets/images/render_3d_penthouse_tower_1794702889514.jpg',
     alt: 'Complete 3D architectural CGI render of a multi-story luxury penthouse tower with stepped landscaped terraces',
   },
   commercial: {
     label: 'Commercial Plaza',
     subtitle: 'Colonnade Podium & Bronze Curtain-Wall Tower 3D Visualization',
-    imageUrl: '/src/assets/images/render_3d_commercial_plaza_1794702889345.jpg',
+    imageUrl: './assets/images/render_3d_commercial_plaza_1794702889345.jpg',
     alt: 'Complete 3D architectural CGI render of a contemporary limestone and glass commercial headquarters building',
   },
   residence: {
     label: 'Modern House',
     subtitle: 'Cantilevered Timber & Reflecting Water Residence 3D Visualization',
-    imageUrl: '/src/assets/images/render_3d_modern_residence_1794702889773.jpg',
+    imageUrl: './assets/images/render_3d_modern_residence_1794702889773.jpg',
     alt: 'Complete 3D architectural CGI render of a cantilevered modern residence with cedar louvers and reflecting pond',
   },
 };

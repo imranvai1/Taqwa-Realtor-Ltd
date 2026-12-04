@@ -66,7 +66,7 @@ export function PropertyQuickPostModal({
   const images = property
     ? property.imageUrls && property.imageUrls.length > 0
       ? property.imageUrls
-      : ['/src/assets/images/villa_courtyard_estate_1794701586281.jpg']
+      : ['./assets/images/villa_courtyard_estate_1794701586281.jpg']
     : [];
 
   const assignedAgent = property?.agentId
